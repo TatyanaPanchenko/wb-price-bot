@@ -1,0 +1,70 @@
+name: WB Price Bot
+
+on:
+  schedule:
+    # Каждые 30 минут. Время в UTC. Изменить частоту можно здесь:
+    #   "*/15 * * * *" — каждые 15 минут, "0 * * * *" — раз в час.
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "run — обычная проверка, test — тестовое сообщение, doctor — диагностика API"
+        type: choice
+        options:
+          - run
+          - test
+          - doctor
+        default: run
+
+# Не запускать две проверки одновременно
+concurrency:
+  group: wb-price-bot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v4
+
+      # Раннеры GitHub одноразовые, поэтому состояние (минимумы, паузы)
+      # переносим между запусками через кэш.
+      - name: Восстановить состояние
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            state.json
+            history
+          key: wb-state-${{ github.run_id }}
+          restore-keys: |
+            wb-state-
+
+      - name: Установить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Проверить цены
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WB_COOKIE: ${{ secrets.WB_COOKIE }}
+          WB_PROXY: ${{ secrets.WB_PROXY }}
+          WB_MODE: ${{ github.event.inputs.mode }}
+        run: python wb_price_bot.py
+
+      - name: Сохранить состояние
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            state.json
+            history
+          key: wb-state-${{ github.run_id }}
