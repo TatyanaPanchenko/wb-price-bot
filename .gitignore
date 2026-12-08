@@ -1,0 +1,6 @@
+# Рабочие файлы, которые не нужно коммитить
+state.json
+history/
+logs/
+__pycache__/
+*.pyc

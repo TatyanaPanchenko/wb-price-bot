@@ -1,0 +1,24 @@
+{
+  "telegram": {
+    "botToken": "",
+    "chatId": ""
+  },
+  "settings": {
+    "checkIntervalSeconds": 900,
+    "dest": -1257786,
+    "spp": 30,
+    "dropAlertPercent": 5,
+    "notifyNewMinimum": true,
+    "notifyCooldownMinutes": 180,
+    "cookie": "",
+    "priceUrlTemplate": ""
+  },
+  "items": [
+    {
+      "nm": 0,
+      "name": "Пример: замените nm на артикул товара",
+      "targetPrice": 0,
+      "enabled": false
+    }
+  ]
+}
